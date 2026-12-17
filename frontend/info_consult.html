@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>官方招生咨询平台</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f7fb;
+      padding-bottom: 30px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: white;
+      padding: 20px 20px 30px;
+      border-radius: 0 0 30px 30px;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      padding: 6px 14px;
+      border-radius: 40px;
+      cursor: pointer;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* 聊天卡片 */
+    .chat-card {
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .chat-header {
+      background: #2a5298;
+      color: white;
+      padding: 14px 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-messages {
+      height: 300px;
+      overflow-y: auto;
+      padding: 16px;
+      background: #f9fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message {
+      display: flex;
+      max-width: 85%;
+    }
+
+    .user-message {
+      justify-content: flex-end;
+      align-self: flex-end;
+    }
+
+    .assistant-message {
+      justify-content: flex-start;
+      align-self: flex-start;
+    }
+
+    .bubble {
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .user-bubble {
+      background: #2a5298;
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .assistant-bubble {
+      background: white;
+      color: #1e293b;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .chat-input-area {
+      display: flex;
+      padding: 12px;
+      background: white;
+      gap: 8px;
+      border-top: 1px solid #eef2f6;
+    }
+
+    .chat-input-area input {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 40px;
+      border: 1px solid #cbd5e1;
+      outline: none;
+      font-size: 0.9rem;
+    }
+
+    .chat-input-area button {
+      background: #2a5298;
+      color: white;
+      border: none;
+      border-radius: 40px;
+      padding: 0 20px;
+      cursor: pointer;
+    }
+
+    /* 表格卡片 */
+    .info-card {
+      background: white;
+      border-radius: 28px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .info-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #1e3c72;
+    }
+
+    .plan-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .plan-table th,
+    .plan-table td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 6px;
+      text-align: left;
+    }
+
+    .plan-table th {
+      background: #f8fafc;
+      font-weight: 600;
+    }
+
+    .hot-list {
+      list-style: none;
+      margin-top: 8px;
+    }
+
+    .hot-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid #edf2f7;
+      cursor: pointer;
+      color: #2a5298;
+    }
+
+    .service-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .service-links span {
+      background: #f1f5f9;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 600px) {
+
+      .plan-table th,
+      .plan-table td {
+        font-size: 0.7rem;
+        padding: 6px 4px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <button class="back-btn" id="backBtn">← 返回首页</button>
+      <h1>🤖高校招生咨询平台<br></h1>
+    </div>
+
+    <!-- 聊天窗口 -->
+    <div class="chat-card">
+      <div class="chat-header">
+        <span>💬 咨询助手</span>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="message assistant-message">
+          <div class="bubble assistant-bubble">你好！我是招生咨询智能助手，请问你有什么想了解的？</div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chatInput" placeholder="输入你的问题...">
+        <button id="sendBtn">发送</button>
+      </div>
+    </div>
+
+    <!-- 猜您想问 / 热点问题 -->
+    <div class="info-card">
+      <h3>🔍 猜您想问</h3>
+      <ul class="hot-list" id="guessQuestions">
+        <li data-q="新生的住宿条件怎样？">新生的住宿条件怎样？</li>
+        <li data-q="学费和住宿费的收取标准是怎样的？">学费和住宿费的收取标准是怎样的？</li>
+        <li data-q="高校招生工作的联系方式有哪些？">高校招生工作的联系方式有哪些？</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h3>🔥 热点问题</h3>
+      <ul class="hot-list" id="hotQuestions">
+        <li data-q="新生的住宿条件怎样？">新生的住宿条件怎样？</li>
+        <li data-q="学费和住宿费的收取标准是怎样的？">学费和住宿费的收取标准是怎样的？</li>
+        <li data-q="办学层次是什么？">办学层次是什么？</li>
+        <li data-q="学校对进档考生的专业安排方法是什么？">学校对进档考生的专业安排方法是什么？</li>
+        <li data-q="2025年有否新增的专业？为什么增加的专业？">2025年有否新增的专业？为什么增加的专业？</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h3>📞 自助服务</h3>
+      <div class="service-links">
+        <span onclick="window.open('https://www.lnut.edu.cn','_blank')">官方网站</span>
+        <span onclick="alert('咨询电话：0416-4198702')">咨询电话</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:5000";
+    let currentUserId = localStorage.getItem('currentUserId');
+
+    function addMessage(role, content) {
+      const messagesDiv = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = `message ${role === 'user' ? 'user-message' : 'assistant-message'}`;
+      div.innerHTML = `<div class="bubble ${role === 'user' ? 'user-bubble' : 'assistant-bubble'}">${content.replace(/\n/g, '<br>')}</div>`;
+      messagesDiv.appendChild(div);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    async function sendQuestion(question) {
+      if (!question.trim()) return;
+      addMessage('user', question);
+      const thinkingDiv = document.createElement('div');
+      thinkingDiv.className = 'message assistant-message';
+      thinkingDiv.innerHTML = '<div class="bubble assistant-bubble">🤔 思考中...</div>';
+      document.getElementById('chatMessages').appendChild(thinkingDiv);
+      try {
+        const res = await fetch(`${API_BASE}/api/ask`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question, user_id: currentUserId || 1 })
+        });
+        const data = await res.json();
+        thinkingDiv.remove();
+        if (data.success) addMessage('assistant', data.answer);
+        else addMessage('assistant', '系统错误，请稍后再试。');
+      } catch (e) {
+        thinkingDiv.remove();
+        addMessage('assistant', '网络错误，请检查后端服务。');
+      }
+    }
+
+    // 绑定预置问题点击
+    document.querySelectorAll('.hot-list li').forEach(li => {
+      li.addEventListener('click', () => {
+        const q = li.getAttribute('data-q');
+        if (q) sendQuestion(q);
+      });
+    });
+
+    // 发送按钮
+    document.getElementById('sendBtn').addEventListener('click', () => {
+      const input = document.getElementById('chatInput');
+      const q = input.value.trim();
+      if (q) {
+        input.value = '';
+        sendQuestion(q);
+      }
+    });
+    document.getElementById('chatInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') document.getElementById('sendBtn').click();
+    });
+
+    // 返回首页
+    document.getElementById('backBtn').addEventListener('click', () => {
+      window.location.href = '/';
+    });
+    document.getElementById('morePlanLink')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      sendQuestion('请详细介绍2025年人工智能专业的招生计划');
+    });
+
+    // 从后端加载真实招生计划数据
+    async function loadAdmissionPlan() {
+      try {
+        const res = await fetch(`${API_BASE}/api/admissions`);
+        const data = await res.json();
+        if (data.success && data.data.length > 0) {
+          const tbody = document.querySelector('#admissionTable tbody');
+          tbody.innerHTML = '';
+          data.data.forEach(item => {
+            const row = `<tr><td>2025</td><td>080717T</td><td>人工智能</td><td>本科批</td><td>${item.count}</td><td>5200</td><td>首选物理，再选化学</td></tr>`;
+            tbody.innerHTML += row;
+          });
+        }
+      } catch (e) { console.warn('加载招生计划失败', e); }
+    }
+    loadAdmissionPlan();
+  </script>
+</body>
+
+</html>

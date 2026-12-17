@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>人工智能专业高校分布地图</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      background: #2a5298;
+      color: white;
+      padding: 12px 15px;
+      text-align: center;
+      font-size: 1.1rem;
+      position: relative;
+      flex-shrink: 0;
+      /* 防止被压缩 */
+    }
+
+    .back-btn {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      font-size: 0.9rem;
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    .search-bar {
+      background: white;
+      padding: 10px;
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid #ddd;
+      flex-shrink: 0;
+    }
+
+    .search-bar input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 24px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-bar button {
+      background: #2a5298;
+      color: white;
+      border: none;
+      padding: 0 18px;
+      border-radius: 24px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .map-container {
+      width: 100%;
+      flex: 1;
+      min-height: 200px;
+      background: #e9eef3;
+    }
+
+    .status {
+      padding: 8px;
+      text-align: center;
+      color: #2a5298;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+      background: white;
+      margin-top: 2px;
+    }
+
+    .college-list {
+      max-height: none;
+      overflow-y: auto;
+      background: white;
+      margin: 0;
+      border-radius: 0;
+      padding: 8px;
+      flex-shrink: 0;
+      border-top: 1px solid #eee;
+    }
+
+    .college-item {
+      padding: 6px;
+      border-bottom: 1px solid #eee;
+      font-size: 0.75rem;
+    }
+
+    .info {
+      padding: 8px;
+      background: #f8f9fc;
+      font-size: 0.7rem;
+      color: #555;
+      text-align: center;
+      flex-shrink: 0;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    @media (max-width: 600px) {
+      .map-container {
+        min-height: 200px;
+      }
+    }
+  </style>
+  <!-- 天地图 JS API v4.0，浏览器端 Key -->
+  <script src="https://api.tianditu.gov.cn/api?v=4.0&tk={{ tianditu_browser_key | urlencode }}"></script>
+</head>
+
+<body>
+  <div class="header">
+    <button class="back-btn" id="backBtn">← 返回</button>
+    🗺️ 高校所在位置
+  </div>
+  <div class="search-bar ">
+    <input type="text" id="searchInput" autocomplete="off">
+    <button id="searchBtn">查询</button>
+  </div>
+  <div id="mapContainer" class="map-container"></div>
+  <div class="status" id="statusMsg">正在定位...</div>
+  <div class="college-list" id="collegeList"></div>
+  <div class="info">
+    📌 地图来源：天地图 &nbsp;|&nbsp; 审图号：GS(2025)1508号（具体以天地图官网为准）<br>
+  </div>
+
+  <script>
+    let map = null;
+    let markers = [];
+    let searchMarker = null;
+    let isSearching = false;
+
+    // 返回上一页
+    document.getElementById('backBtn').addEventListener('click', function () {
+      window.history.back();
+    });
+
+    function initMap() {
+      map = new T.Map('mapContainer');
+      map.centerAndZoom(new T.LngLat(116.4074, 39.9042), 5);
+      map.addControl(new T.Control.Zoom());
+      map.addControl(new T.Control.Scale());
+    }
+
+    // 地理编码
+    async function geocodeAddress(address) {
+      const response = await fetch('/api/geocode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address: address })
+      });
+      const data = await response.json();
+      console.log(`[DEBUG] ${address} 响应:`, data);
+      if (!response.ok) {
+        throw new Error(data.message || `HTTP error! status: ${response.status}`);
+      }
+      if (data && data.location && typeof data.location.lon !== 'undefined' && typeof data.location.lat !== 'undefined') {
+        return {
+          lng: parseFloat(data.location.lon),
+          lat: parseFloat(data.location.lat),
+          fullAddress: address
+        };
+      } else {
+        console.error(`地址“${address}”解析失败，响应数据:`, data);
+        throw new Error(`未找到坐标: ${address}`);
+      }
+    }
+
+    // 搜索并定位
+    async function searchUniversity() {
+      if (isSearching) return;
+      const input = document.getElementById('searchInput');
+      const name = input.value.trim();
+      if (!name) {
+        document.getElementById('statusMsg').innerText = '请输入大学名称';
+        return;
+      }
+      isSearching = true;
+      const statusDiv = document.getElementById('statusMsg');
+      statusDiv.innerText = `正在搜索“${name}”...`;
+      try {
+        const coord = await geocodeAddress(name);
+        // 移动地图中心并缩放
+        map.centerAndZoom(new T.LngLat(coord.lng, coord.lat), 15);
+        // 移除旧的临时标记
+        if (searchMarker) map.removeOverLay(searchMarker);
+        searchMarker = new T.Marker(new T.LngLat(coord.lng, coord.lat));
+        map.addOverLay(searchMarker);
+        const infoWin = new T.InfoWindow({
+          title: "搜索结果",
+          content: `📍 ${coord.fullAddress || name}`
+        });
+        searchMarker.addEventListener("click", () => {
+          map.openInfoWindow(infoWin, searchMarker.getLngLat());
+        });
+        map.openInfoWindow(infoWin, new T.LngLat(coord.lng, coord.lat));
+
+      } catch (err) {
+        console.error(err);
+        statusDiv.innerText = `✅ 已定位到“${name}”`;
+      } finally {
+        isSearching = false;
+      }
+    }
+
+    async function loadColleges(collegeNames) {
+      const statusDiv = document.getElementById('statusMsg');
+      const listDiv = document.getElementById('collegeList');
+      statusDiv.innerText = `正在定位 ${collegeNames.length} 所高校...`;
+      listDiv.innerHTML = '';
+      const CONCURRENCY = 5;
+      let successCount = 0, failCount = 0, completed = 0;
+      const updateProgress = () => {
+        statusDiv.innerText = `进度: ${completed}/${collegeNames.length} 成功:${successCount} 失败:${failCount}`;
+      };
+      async function processOne(index, name) {
+        try {
+          const coord = await geocodeAddress(name);
+          successCount++;
+          const marker = new T.Marker(new T.LngLat(coord.lng, coord.lat));
+          map.addOverLay(marker);
+          markers.push(marker);
+          const infoWin = new T.InfoWindow({
+            title: name,
+            content: `📍 ${coord.fullAddress || name}<br>✅ 已开设人工智能相关专业`
+          });
+          marker.addEventListener("click", () => {
+            map.openInfoWindow(infoWin, marker.getLngLat());
+          });
+          const listItem = document.createElement('div');
+          listItem.className = 'college-item';
+          listItem.innerText = `${name} - 已定位`;
+          listDiv.appendChild(listItem);
+        } catch (err) {
+          failCount++;
+          console.warn(`${name} 定位失败:`, err);
+          const listItem = document.createElement('div');
+          listItem.className = 'college-item';
+          listItem.innerText = `${name} - 定位失败`;
+          listItem.style.color = '#e74c3c';
+          listDiv.appendChild(listItem);
+        } finally {
+          completed++;
+          updateProgress();
+        }
+      }
+      const queue = [...collegeNames.entries()];
+      async function worker() {
+        while (queue.length) {
+          const [idx, name] = queue.shift();
+          await processOne(idx, name);
+        }
+      }
+      const workers = Array(Math.min(CONCURRENCY, collegeNames.length)).fill().map(() => worker());
+      await Promise.all(workers);
+      statusDiv.innerHTML = `✅ 定位完成！`;
+    }
+
+    // 启动
+    async function start() {
+      if (typeof T === 'undefined') {
+        document.getElementById('statusMsg').innerText = '无法加载天地图，请检查 TIANDITU_BROWSER_KEY 和网络连接。';
+        return;
+      }
+      initMap();
+      try {
+        const response = await fetch('colleges.json');
+        if (!response.ok) throw new Error('加载 colleges.json 失败');
+        const data = await response.json();
+        const collegeNames = data.colleges || [];
+        if (collegeNames.length === 0) {
+          document.getElementById('statusMsg').innerText = '错误：colleges.json 中没有高校数据';
+          return;
+        }
+        setTimeout(() => loadColleges(collegeNames), 1000);
+      } catch (err) {
+        console.error(err);
+        document.getElementById('statusMsg').innerText = '加载高校列表失败，请检查 colleges.json 文件是否存在。';
+      }
+    }
+
+    // 绑定事件
+    document.getElementById('searchBtn').onclick = searchUniversity;
+    document.getElementById('searchInput').onkeypress = function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        searchUniversity();
+      }
+    };
+
+    start();
+  </script>
+</body>
+
+</html>

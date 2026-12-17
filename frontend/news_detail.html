@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>新闻详情 - 人工智能专业</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f7fb;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .back-btn {
+      display: inline-block;
+      margin-bottom: 20px;
+      background: #2a5298;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 40px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 16px;
+      color: #1e3c72;
+    }
+
+    .date {
+      color: #7f8c8d;
+      margin-bottom: 24px;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 12px;
+    }
+
+    .content {
+      line-height: 1.6;
+      font-size: 1rem;
+      color: #333;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+
+      .container {
+        padding: 16px;
+      }
+
+      h1 {
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <button class="back-btn" onclick="window.history.back()">← 返回</button>
+    <h1 id="newsTitle">加载中...</h1>
+    <div class="date" id="newsDate"></div>
+    <div class="content" id="newsContent"></div>
+  </div>
+
+  <script>
+    const newsDetails = {
+      "增设人工智能和智能建造新专业": {
+        date: "2025-07-04",
+        content: `
+            `
+      }
+    };
+
+    function getQueryParam(param) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(param);
+    }
+
+    const title = decodeURIComponent(getQueryParam('title') || '');
+    if (title && newsDetails[title]) {
+      const detail = newsDetails[title];
+      document.getElementById('newsTitle').innerText = title;
+      document.getElementById('newsDate').innerText = detail.date;
+      document.getElementById('newsContent').innerHTML = detail.content;
+    } else {
+      document.getElementById('newsTitle').innerText = '未找到新闻';
+      document.getElementById('newsContent').innerText = '抱歉，您访问的新闻不存在。';
+    }
+  </script>
+</body>
+
+</html>

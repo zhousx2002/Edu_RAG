@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>高校人工智能专业认知与问答</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f5f7fb;
+    }
+
+    /* ========== 认证容器 ========== */
+    .auth-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .auth-container.hidden {
+      display: none;
+    }
+
+    .auth-card {
+      background: white;
+      border-radius: 32px;
+      width: 90%;
+      max-width: 380px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .auth-card h2 {
+      margin-bottom: 1.5rem;
+      color: #1e3c72;
+    }
+
+    .auth-card input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #ddd;
+      border-radius: 40px;
+    }
+
+    .auth-card button {
+      width: 100%;
+      padding: 12px;
+      background: #2a5298;
+      color: white;
+      border: none;
+      border-radius: 40px;
+      margin-top: 16px;
+      cursor: pointer;
+    }
+
+    .auth-card .link {
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: #2a5298;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    .error-msg {
+      color: #e74c3c;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+
+    .switch-auth {
+      margin-top: 20px;
+      border-top: 1px solid #eee;
+      padding-top: 16px;
+    }
+
+    /* ========== 主应用 ========== */
+    .app {
+      display: none;
+      padding-bottom: 70px;
+    }
+
+    .app.active {
+      display: block;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+      padding: 2rem 1.5rem 3rem;
+      border-radius: 0 0 30px 30px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: 1.8rem;
+    }
+
+    .user-area {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 1rem;
+    }
+
+    .user-name {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(4px);
+      padding: 6px 14px;
+      border-radius: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logout-btn {
+      background: rgba(231, 76, 60, 0.8);
+      border: none;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 40px;
+      cursor: pointer;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      padding: 0 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .func-card {
+      background: white;
+      border-radius: 24px;
+      padding: 1rem 0.5rem;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .func-card .emoji {
+      font-size: 2.2rem;
+    }
+
+    .func-card .title {
+      font-weight: 600;
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin: 1.5rem 1rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .news-list {
+      background: white;
+      margin: 0 1rem;
+      border-radius: 20px;
+    }
+
+    .news-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid #edf2f7;
+      cursor: pointer;
+    }
+
+    /* ========== 底部导航 ========== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 20px;
+      border-top: 1px solid #eef2f6;
+    }
+
+    .nav-item {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #64748b;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .nav-item.active {
+      color: #2a5298;
+    }
+
+    .nav-icon {
+      font-size: 1.4rem;
+      display: block;
+    }
+
+    /* ========== 聊天悬浮窗 ========== */
+    .chat-fab {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      background: #2a5298;
+      width: 56px;
+      height: 56px;
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: white;
+      font-size: 28px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      z-index: 100;
+    }
+
+    .chat-window {
+      position: fixed;
+      bottom: 100px;
+      right: 20px;
+      width: 350px;
+      height: 500px;
+      background: white;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 200;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .chat-window.hidden {
+      display: none;
+    }
+
+    .chat-header {
+      background: #2a5298;
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .chat-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      background: #f9fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message {
+      display: flex;
+      max-width: 85%;
+    }
+
+    .user-message {
+      justify-content: flex-end;
+      align-self: flex-end;
+    }
+
+    .assistant-message {
+      justify-content: flex-start;
+      align-self: flex-start;
+    }
+
+    .bubble {
+      padding: 8px 12px;
+      border-radius: 18px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .user-bubble {
+      background: #2a5298;
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .assistant-bubble {
+      background: white;
+      color: #333;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .chat-input-area {
+      display: flex;
+      padding: 10px;
+      background: white;
+      gap: 8px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .chat-input-area input {
+      flex: 1;
+      padding: 8px 14px;
+      border-radius: 24px;
+      border: 1px solid #ccc;
+      outline: none;
+    }
+
+    .chat-input-area button {
+      background: #2a5298;
+      color: white;
+      border: none;
+      border-radius: 24px;
+      padding: 0 16px;
+      cursor: pointer;
+    }
+
+    /* ========== 个人中心 ========== */
+    .profile-container {
+      background: white;
+      margin: 1rem;
+      border-radius: 24px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+
+    .profile-menu-item {
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 16px;
+      margin: 10px 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* ========== 通用模态框基础样式 ========== */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 300;
+    }
+
+    .modal-card {
+      background: white;
+      border-radius: 24px;
+      width: 280px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .score-info {
+      background: #f0f2f5;
+      padding: 12px;
+      border-radius: 16px;
+      margin-top: 16px;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .score-info p {
+      margin: 4px 0;
+    }
+
+    /* ========== 美化版高考成绩录入弹窗（毛玻璃卡片） ========== */
+    .score-modal-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-radius: 32px;
+      width: 90%;
+      max-width: 380px;
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .score-modal-header {
+      background: linear-gradient(120deg, #2a5298, #1e3c72);
+      padding: 20px 24px;
+      text-align: center;
+    }
+
+    .score-modal-header h3 {
+      color: white;
+      font-size: 1.7rem;
+      font-weight: 600;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .score-modal-header h3::before {
+      content: "📝";
+      font-size: 1.5rem;
+    }
+
+    .score-form-body {
+      padding: 28px 24px 24px;
+    }
+
+    .input-group {
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    .input-field-score {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 24px;
+      background-color: #fff;
+      transition: all 0.2s;
+      outline: none;
+      font-weight: 500;
+      color: #0f172a;
+    }
+
+    .input-field-score:focus {
+      border-color: #2a5298;
+      box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.2);
+    }
+
+    .hint-text {
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-top: 6px;
+      margin-left: 12px;
+    }
+
+    .score-button-group {
+      display: flex;
+      gap: 15px;
+      margin-top: 32px;
+    }
+
+    .btn-score {
+      flex: 1;
+      padding: 12px 0;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary-score {
+      background: linear-gradient(95deg, #2a5298, #1e3c72);
+      color: white;
+      box-shadow: 0 4px 12px rgba(42, 82, 152, 0.3);
+    }
+
+    .btn-primary-score:hover {
+      transform: scale(0.98);
+      box-shadow: 0 2px 6px rgba(42, 82, 152, 0.4);
+    }
+
+    .btn-secondary-score {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+    }
+
+    .btn-secondary-score:hover {
+      background: #e2e8f0;
+    }
+
+    /* 录取分析区域样式 */
+    .analysis-area {
+      margin: 16px 0;
+      padding: 12px;
+      background: #f0f7ff;
+      border-radius: 20px;
+      display: none;
+    }
+
+    .analysis-title {
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .analysis-result {
+      font-size: 0.85rem;
+      color: #1e3c72;
+      margin-bottom: 8px;
+    }
+
+    /* 留言板样式 */
+    .admin-message-card {
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border-left: 4px solid #2a5298;
+    }
+
+    .admin-message-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .admin-message-user {
+      font-weight: 600;
+      color: #1e3c72;
+    }
+
+    .admin-message-content {
+      background: white;
+      padding: 12px;
+      border-radius: 12px;
+      margin: 8px 0;
+      font-size: 0.9rem;
+    }
+
+    .admin-reply-area {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .admin-reply-input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 24px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.85rem;
+    }
+
+    .admin-reply-btn {
+      background: #2a5298;
+      color: white;
+      border: none;
+      padding: 6px 16px;
+      border-radius: 24px;
+      cursor: pointer;
+    }
+
+    .admin-reply-time {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    .messages-container {
+      max-height: 300px;
+      overflow-y: auto;
+      margin: 12px 0;
+      text-align: left;
+    }
+
+    .message-item {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 0;
+    }
+
+    .message-item strong {
+      color: #1e3c72;
+    }
+
+    .reply-input {
+      width: 70%;
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid #cbd5e1;
+      margin-right: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .chat-window {
+        width: calc(100% - 40px);
+        right: 20px;
+        left: 20px;
+        bottom: 80px;
+        height: 60vh;
+      }
+
+      .score-form-body {
+        padding: 20px;
+      }
+
+      .score-modal-header h3 {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 登录/注册容器 -->
+  <div id="authContainer" class="auth-container">
+    <div class="auth-card" id="loginPanel">
+      <h2>登录</h2>
+      <input type="text" id="loginUsername" placeholder="用户名">
+      <input type="password" id="loginPassword" placeholder="密码">
+      <button id="doLoginBtn">登录</button>
+      <div class="switch-auth">
+        <span class="link" id="showRegisterBtn">注册账户</span>
+        <span style="margin:0 10px">|</span>
+        <span class="link" id="showForgotBtn">忘记密码？</span>
+      </div>
+      <div id="loginError" class="error-msg"></div>
+    </div>
+    <div class="auth-card" id="registerPanel" style="display:none;">
+      <h2>注册</h2>
+      <input type="text" id="regUsername" placeholder="用户名">
+      <input type="password" id="regPassword" placeholder="密码">
+      <input type="email" id="regEmail" placeholder="邮箱（用于找回密码）">
+      <button id="doRegisterBtn">注册</button>
+      <div class="switch-auth"><span class="link" id="backToLoginBtn">返回登录</span></div>
+      <div id="regError" class="error-msg"></div>
+    </div>
+    <div class="auth-card" id="forgotPanel" style="display:none;">
+      <h2>重置密码</h2>
+      <input type="text" id="resetUsername" placeholder="用户名">
+      <input type="email" id="resetEmail" placeholder="注册邮箱">
+      <input type="password" id="resetNewPassword" placeholder="新密码">
+      <button id="doResetBtn">重置密码</button>
+      <div class="switch-auth"><span class="link" id="backToLoginFromForgot">返回登录</span></div>
+      <div id="resetError" class="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- 主应用界面 -->
+  <div id="app" class="app">
+    <div class="hero">
+      <div class="user-area" id="authArea"></div>
+      <h1>🤖 高校人工智能专业认知与问答</h1>
+      <p>基于权威知识库 · 智能解答你的专业疑惑</p>
+    </div>
+    <div id="homePage" class="page" style="display:block;">
+      <div class="card-grid">
+        <div class="func-card" id="scoreCard">
+          <div class="emoji">📊</div>
+          <div class="title">我的高考成绩</div>
+        </div>
+        <div class="func-card" id="adminQuestionsCard" style="display: none;">
+          <div class="emoji">📋</div>
+          <div class="title">用户提问记录</div>
+        </div>
+        <div class="func-card" data-question="人工智能专业都有哪些课程？">
+          <div class="emoji">🏫</div>
+          <div class="title">专业课程查询</div>
+        </div>
+        <div class="func-card" id="admissionMapCard">
+          <div class="emoji">🗺️</div>
+          <div class="title">生源分布</div>
+        </div>
+        <div class="func-card" data-question="人工智能专业的培养目标是什么？">
+          <div class="emoji">📚</div>
+          <div class="title">培养目标</div>
+        </div>
+        <div class="func-card" data-question="人工智能专业学生可参加哪些学科竞赛？">
+          <div class="emoji">🏆</div>
+          <div class="title">专业比赛</div>
+        </div>
+        <div class="func-card" data-question="人工智能专业有哪些相关实习机会或工作岗位？请列举五个。">
+          <div class="emoji">💼</div>
+          <div class="title">专业实习</div>
+        </div>
+      </div>
+      <div class="section-title"><span>📰</span>信息资讯</div>
+      <div class="news-list" id="newsList"></div>
+    </div>
+    <div id="profilePage" class="page" style="display:none;">
+      <div class="profile-container">
+        <div class="avatar" style="font-size:4rem;">👤</div>
+        <div class="username-display" id="profileUsername"></div>
+        <div class="user-id" id="profileUserId"></div>
+        <div class="score-info" id="scoreInfo">
+          <p>📝 高考成绩：<span id="displayScore">未填写</span></p>
+          <p>📍 所在地区：<span id="displayRegion">未填写</span></p>
+        </div>
+        <div class="profile-menu">
+          <div class="profile-menu-item" id="personalInfoBtn"><span>📄</span> 个人资料</div>
+          <div class="profile-menu-item" id="changePasswordBtn"><span>🔐</span> 修改密码</div>
+          <div class="profile-menu-item" id="messageBoardBtn"><span>💬</span> 我的留言</div>
+          <div class="profile-menu-item" id="adminMessagesBtn" style="display:none;"><span>📨</span> 留言管理</div>
+          <div class="profile-menu-item logout-item" id="profileLogoutBtn"><span>🚪</span> 退出当前登录</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item active" data-nav="home"><span class="nav-icon">🏠</span><span>首页</span></div>
+      <div class="nav-item" data-nav="info"><span class="nav-icon">📖</span><span>AI咨询</span></div>
+      <div class="nav-item" data-nav="map"><span class="nav-icon">🗺️</span><span>学校位置</span></div>
+      <div class="nav-item" data-nav="profile"><span class="nav-icon">👤</span><span>个人中心</span></div>
+    </div>
+    <div class="chat-fab" id="chatFab">💬</div>
+    <div class="chat-window hidden" id="chatWindow">
+      <div class="chat-header"><span>智能问答助手</span><button class="chat-close" id="closeChat">✕</button></div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="message assistant-message">
+          <div class="bubble assistant-bubble">你好！我是人工智能专业咨询助手，请问有什么可以帮助你？</div>
+        </div>
+      </div>
+      <div class="chat-input-area"><input type="text" id="chatInput" placeholder="输入你的问题..." disabled><button
+          id="chatSendBtn" disabled>发送</button></div>
+    </div>
+  </div>
+
+  <!-- 修改密码弹窗 -->
+  <div id="changePwdModal" class="modal" style="display:none;">
+    <div class="modal-card">
+      <h3>修改密码</h3><input type="password" id="oldPwd" placeholder="原密码"><input type="password" id="newPwd"
+        placeholder="新密码"><input type="password" id="confirmPwd" placeholder="确认新密码"><button
+        id="submitChangePwd">确认</button><button id="cancelChangePwd">取消</button>
+    </div>
+  </div>
+  <div id="infoModal" class="modal" style="display:none;">
+    <div class="modal-card">
+      <h3>个人资料</h3>
+      <p>用户名：<span id="infoUsername"></span></p><button id="closeInfoModal">关闭</button>
+    </div>
+  </div>
+
+  <!-- 高考成绩录入弹窗 -->
+  <div id="scoreModal" class="modal" style="display:none;">
+    <div class="score-modal-card">
+      <div class="score-modal-header">
+        <h3>录入高考成绩</h3>
+      </div>
+      <div class="score-form-body">
+        <div class="input-group">
+          <label>📊 高考成绩</label>
+          <input type="text" id="scoreInput" class="input-field-score" placeholder="请输入总分" autocomplete="off">
+        </div>
+        <div class="input-group">
+          <label>📍 所在地区</label>
+          <input type="text" id="regionInput" class="input-field-score" placeholder="填写省份或直辖市" autocomplete="off">
+        </div>
+        <div id="analysisArea" class="analysis-area">
+          <div class="analysis-title">🎓 录取可能性分析</div>
+          <div id="analysisResult" class="analysis-result"></div>
+          <button id="analyzeBtn" class="btn-score btn-secondary-score"
+            style="padding: 6px 12px; font-size:0.8rem;">分析录取可能</button>
+        </div>
+        <div class="score-button-group">
+          <button class="btn-score btn-secondary-score" id="cancelScoreBtn">取消</button>
+          <button class="btn-score btn-primary-score" id="saveScoreBtn">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用户提问记录弹窗（管理员） -->
+  <div id="questionsModal" class="modal" style="display:none;">
+    <div class="modal-card" style="width: 500px; max-width: 90%; text-align: left;">
+      <h3>📋 所有用户提问记录</h3>
+      <div id="questionsList" style="max-height: 400px; overflow-y: auto; margin: 16px 0;"></div>
+      <button id="closeQuestionsModal">关闭</button>
+    </div>
+  </div>
+
+  <!-- 我的留言弹窗 -->
+  <div id="messageModal" class="modal" style="display:none;">
+    <div class="modal-card" style="width: 500px; max-width: 90%; text-align: left;">
+      <h3>💬 我的留言</h3>
+      <div id="messagesList" class="messages-container"></div>
+      <textarea id="newMessage" rows="3" style="width:100%; padding:10px; border-radius:16px; border:1px solid #cbd5e1;"
+        placeholder="写下你的留言..."></textarea>
+      <div style="display: flex; gap:12px; margin-top:12px;">
+        <button id="submitMessageBtn" class="btn-primary-score" style="flex:1;">提交留言</button>
+        <button id="closeMessageModal" class="btn-secondary-score" style="flex:1;">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 留言管理弹窗（管理员） -->
+  <div id="adminMessagesModal" class="modal" style="display:none;">
+    <div class="modal-card" style="width: 600px; max-width: 90%; text-align: left;">
+      <h3>📨 用户留言管理</h3>
+      <div id="adminMessagesList" class="messages-container"></div>
+      <button id="closeAdminMessagesModal" class="btn-secondary-score">关闭</button>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:5000";
+    let currentUser = null;
+    let currentToken = null;
+    let currentUserId = null;
+
+    function saveUser(username, token, userId) {
+      if (username && token && userId) {
+        localStorage.setItem('currentUser', username);
+        localStorage.setItem('currentToken', token);
+        localStorage.setItem('currentUserId', userId);
+      } else {
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('currentToken');
+        localStorage.removeItem('currentUserId');
+      }
+    }
+
+    function loadSavedUser() {
+      const username = localStorage.getItem('currentUser');
+      const token = localStorage.getItem('currentToken');
+      const userId = localStorage.getItem('currentUserId');
+      if (username && token && userId) return { username, token, userId };
+      return null;
+    }
+
+    const authContainer = document.getElementById('authContainer');
+    const appContainer = document.getElementById('app');
+    const loginPanel = document.getElementById('loginPanel');
+    const registerPanel = document.getElementById('registerPanel');
+    const forgotPanel = document.getElementById('forgotPanel');
+    const homePage = document.getElementById('homePage');
+    const profilePage = document.getElementById('profilePage');
+    const chatMessages = document.getElementById('chatMessages');
+    const authArea = document.getElementById('authArea');
+
+    function showAuthPanel(panel) {
+      loginPanel.style.display = 'none';
+      registerPanel.style.display = 'none';
+      forgotPanel.style.display = 'none';
+      if (panel === 'login') loginPanel.style.display = 'block';
+      else if (panel === 'register') registerPanel.style.display = 'block';
+      else if (panel === 'forgot') forgotPanel.style.display = 'block';
+    }
+
+    function onLoginSuccess(username, userId) {
+      currentUser = username;
+      currentUserId = userId;
+      authContainer.classList.add('hidden');
+      appContainer.classList.add('active');
+      updateAuthUI();
+      showMainPage('home');
+      chatMessages.innerHTML = '<div class="message assistant-message"><div class="bubble assistant-bubble">你好！我是人工智能专业咨询助手，请问有什么可以帮助你？</div></div>';
+      loadUserScore();
+    }
+
+    function updateAuthUI() {
+      const role = localStorage.getItem('userRole');
+      const scoreCard = document.getElementById('scoreCard');
+      const adminCard = document.getElementById('adminQuestionsCard');
+      if (scoreCard) scoreCard.style.display = (role === 'admin') ? 'none' : 'block';
+      if (adminCard) adminCard.style.display = (role === 'admin') ? 'block' : 'none';
+      // 管理员留言管理按钮
+      const messageBoardBtn = document.getElementById('messageBoardBtn');
+      if (messageBoardBtn) {
+        messageBoardBtn.style.display = (role === 'admin') ? 'none' : 'flex';
+      }
+      const adminMessagesBtn = document.getElementById('adminMessagesBtn');
+      if (adminMessagesBtn) adminMessagesBtn.style.display = (role === 'admin') ? 'flex' : 'none';
+      if (currentUser) {
+        authArea.innerHTML = `<div class="user-name">👋 ${currentUser} <button class="logout-btn" id="logoutBtn">退出</button></div>`;
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) logoutBtn.onclick = logout;
+        const chatInput = document.getElementById('chatInput');
+        const chatSendBtn = document.getElementById('chatSendBtn');
+        if (chatInput) chatInput.disabled = false;
+        if (chatSendBtn) chatSendBtn.disabled = false;
+      } else {
+        authArea.innerHTML = '';
+        const chatInput = document.getElementById('chatInput');
+        const chatSendBtn = document.getElementById('chatSendBtn');
+        if (chatInput) chatInput.disabled = true;
+        if (chatSendBtn) chatSendBtn.disabled = true;
+      }
+    }
+
+    function showMainPage(page) {
+      if (page === 'home') {
+        homePage.style.display = 'block';
+        profilePage.style.display = 'none';
+        document.querySelector('.nav-item[data-nav="home"]').classList.add('active');
+        document.querySelector('.nav-item[data-nav="profile"]').classList.remove('active');
+      } else if (page === 'profile') {
+        homePage.style.display = 'none';
+        profilePage.style.display = 'block';
+        document.querySelector('.nav-item[data-nav="home"]').classList.remove('active');
+        document.querySelector('.nav-item[data-nav="profile"]').classList.add('active');
+        updateProfileUI();
+        loadUserScore();
+        const role = localStorage.getItem('userRole');
+        const scoreInfoDiv = document.querySelector('.score-info');
+        if (scoreInfoDiv) {
+          scoreInfoDiv.style.display = (role === 'admin') ? 'none' : 'block';
+        }
+      }
+    }
+
+    function updateProfileUI() {
+      document.getElementById('profileUsername').innerText = currentUser || '未登录';
+      document.getElementById('profileUserId').innerText = `ID: ${currentUserId || '--'}`;
+    }
+
+    async function loadUserScore() {
+      if (!currentUserId) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/get_score?user_id=${currentUserId}`);
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('displayScore').innerText = data.score || '未填写';
+          document.getElementById('displayRegion').innerText = data.region || '未填写';
+        }
+      } catch (e) { console.error('加载成绩失败', e); }
+    }
+
+    // ================= 录取可能性分析 =================
+    let cachedAdmissionData = null;
+    async function fetchAdmissionDataForAnalysis() {
+      if (cachedAdmissionData) return cachedAdmissionData;
+      try {
+        const res = await fetch(`${API_BASE}/api/admissions`);
+        const data = await res.json();
+        if (data.success) {
+          const map = {};
+          data.data.forEach(item => {
+            map[item.province] = {
+              count: item.count,
+              low_score: item.low_score || 0,
+              high_score: item.high_score || 0
+            };
+          });
+          cachedAdmissionData = map;
+          return map;
+        }
+      } catch (e) { console.error(e); }
+      return {};
+    }
+
+    function extractProvinceFromRegion(regionStr) {
+      if (!regionStr) return '';
+      const provinces = ["北京市", "天津市", "上海市", "重庆市", "河北省", "山西省", "辽宁省", "吉林省", "黑龙江省", "江苏省", "浙江省", "安徽省", "福建省", "江西省", "山东省", "河南省", "湖北省", "湖南省", "广东省", "海南省", "四川省", "贵州省", "云南省", "陕西省", "甘肃省", "青海省", "台湾省", "内蒙古自治区", "广西壮族自治区", "西藏自治区", "宁夏回族自治区", "新疆维吾尔自治区"];
+      for (let p of provinces) {
+        if (regionStr.includes(p)) return p;
+      }
+      return '';
+    }
+
+    async function showAdmissionAnalysis(score, region) {
+      const analysisDiv = document.getElementById('analysisArea');
+      const resultDiv = document.getElementById('analysisResult');
+      if (!score || !region) {
+        analysisDiv.style.display = 'none';
+        return;
+      }
+      const scoreNum = parseInt(score);
+      if (isNaN(scoreNum)) {
+        analysisDiv.style.display = 'block';
+        resultDiv.innerText = '⚠️ 成绩格式不正确，请输入数字。';
+        return;
+      }
+      const province = extractProvinceFromRegion(region);
+      if (!province) {
+        analysisDiv.style.display = 'block';
+        resultDiv.innerText = '⚠️ 无法识别省份，请填写规范的省份名称（如：辽宁省）。';
+        return;
+      }
+      const admissionMap = await fetchAdmissionDataForAnalysis();
+      const info = admissionMap[province];
+      if (!info || info.count === 0) {
+        analysisDiv.style.display = 'block';
+        resultDiv.innerText = `❌ ${province} 暂无人工智能专业招生计划，无法分析。`;
+        return;
+      }
+      const { low_score, high_score } = info;
+      if (low_score === 0 && high_score === 0) {
+        analysisDiv.style.display = 'block';
+        resultDiv.innerText = `⚠️ ${province} 尚未公布录取分数范围，请联系管理员。`;
+        return;
+      }
+      if (scoreNum >= low_score && scoreNum <= high_score) {
+        const percent = Math.round((scoreNum - low_score) / (high_score - low_score) * 100);
+        resultDiv.innerText = `✅ 录取可能性较高！你的分数在 ${low_score}-${high_score} 分范围内，预估录取概率约 ${percent}%。`;
+      } else if (scoreNum > high_score) {
+        resultDiv.innerText = `🎉 录取可能性极大！你的分数超过最高分 ${high_score} 分，非常稳妥。`;
+      } else {
+        resultDiv.innerText = `⚠️ 录取可能性较低，你的分数低于最低分 ${low_score} 分，建议冲刺或考虑其他院校。`;
+      }
+      analysisDiv.style.display = 'block';
+    }
+
+    async function loadUserScoreToModal() {
+      if (!currentUserId) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/get_score?user_id=${currentUserId}`);
+        const data = await res.json();
+        if (data.success && data.score) {
+          document.getElementById('scoreInput').value = data.score;
+          document.getElementById('regionInput').value = data.region || '';
+          await showAdmissionAnalysis(data.score, data.region);
+        } else {
+          document.getElementById('scoreInput').value = '';
+          document.getElementById('regionInput').value = '';
+          document.getElementById('analysisArea').style.display = 'none';
+        }
+      } catch (e) {
+        console.error('加载成绩失败', e);
+      }
+    }
+
+    async function saveUserScore(score, region) {
+      if (!currentUserId) return false;
+      try {
+        const res = await fetch(`${API_BASE}/api/save_score`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: currentUserId, score, region })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('✅ 成绩已保存');
+          loadUserScore();
+          return true;
+        } else {
+          alert(data.message || '保存失败');
+          return false;
+        }
+      } catch (e) { alert('网络错误'); return false; }
+    }
+
+    // ================= 留言板功能 =================
+    // 加载我的留言
+    async function loadMyMessages() {
+      const res = await fetch(`${API_BASE}/api/messages?user_id=${currentUserId}`);
+      const data = await res.json();
+      if (!data.success) return;
+      const container = document.getElementById('messagesList');
+      if (!container) return;
+      if (data.data.length === 0) {
+        container.innerHTML = '<p>暂无留言</p>';
+        return;
+      }
+      let html = '';
+      data.data.forEach(msg => {
+        const createdAt = new Date(msg.created_at + 'Z').toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' });
+        const repliedAt = msg.replied_at ? new Date(msg.replied_at + 'Z').toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) : null;
+        html += `<div class="message-item">
+                <strong>我：</strong> ${escapeHtml(msg.message)}<br>
+                ${msg.reply ? `<strong>回复：</strong> ${escapeHtml(msg.reply)}<br><small>${repliedAt}</small>` : '<em>等待回复...</em>'}
+                <small style="color:#888;">留言时间：${createdAt}</small>
+             </div>`;
+      });
+      container.innerHTML = html;
+    }
+
+    // 提交留言
+    async function submitMessage() {
+      const msg = document.getElementById('newMessage').value.trim();
+      if (!msg) return alert('留言内容不能为空');
+      const res = await fetch(`${API_BASE}/api/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: currentUserId, message: msg })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('留言成功');
+        document.getElementById('newMessage').value = '';
+        loadMyMessages();
+      } else {
+        alert(data.message);
+      }
+    }
+
+    // 管理员加载所有留言
+    async function loadAdminMessages() {
+      const res = await fetch(`${API_BASE}/api/messages?user_id=${currentUserId}`);
+      const data = await res.json();
+      if (!data.success) return;
+      const container = document.getElementById('adminMessagesList');
+      container.innerHTML = '';
+      if (data.data.length === 0) {
+        container.innerHTML = '<p style="text-align:center; padding:20px;">暂无留言</p>';
+        return;
+      }
+      data.data.forEach(msg => {
+        const card = document.createElement('div');
+        card.className = 'admin-message-card';
+        const createdAt = new Date(msg.created_at + 'Z').toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' });
+        const repliedAt = msg.replied_at ? new Date(msg.replied_at + 'Z').toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) : null;
+        const hasReply = msg.reply && msg.reply.trim() !== '';
+        card.innerHTML = `
+          <div class="admin-message-header">
+            <span class="admin-message-user">${escapeHtml(msg.username)} (ID:${msg.user_id})</span>
+            <span>📅 ${createdAt}</span>
+          </div>
+          <div class="admin-message-content">
+            <strong>留言：</strong> ${escapeHtml(msg.message)}
+          </div>
+          <div class="admin-reply-content" id="replyContent_${msg.id}">
+            ${hasReply ? `<strong>回复：</strong> ${escapeHtml(msg.reply)}` : ''}
+          </div>
+          <div class="admin-reply-area">
+            <input type="text" id="reply_${msg.id}" class="admin-reply-input" placeholder="输入回复内容..." value="">
+            <button class="admin-reply-btn" data-id="${msg.id}">回复</button>
+          </div>
+          <div class="admin-reply-time" id="replyTime_${msg.id}">
+            ${repliedAt ? `✅ 已回复于 ${repliedAt}` : '⏳ 尚未回复'}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      // 绑定回复按钮事件
+      document.querySelectorAll('.admin-reply-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const msgId = btn.getAttribute('data-id');
+          const replyInput = document.getElementById(`reply_${msgId}`);
+          const reply = replyInput.value.trim();
+          if (!reply) return alert('请输入回复内容');
+          const res = await fetch(`${API_BASE}/api/messages/${msgId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: currentUserId, reply })
+          });
+          const data = await res.json();
+          if (data.success) {
+            // 更新回复内容显示区域
+            const replyContentDiv = document.getElementById(`replyContent_${msgId}`);
+            if (replyContentDiv) {
+              replyContentDiv.innerHTML = `<strong>回复：</strong> ${escapeHtml(reply)}`;
+            }
+            // 更新时间显示
+            const now = new Date();
+            const localTime = new Date(now.getTime() + 8 * 60 * 60 * 1000).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' });
+            const replyTimeSpan = document.getElementById(`replyTime_${msgId}`);
+            if (replyTimeSpan) {
+              replyTimeSpan.innerHTML = `✅ 已回复于 ${localTime}`;
+            }
+            // 清空输入框
+            replyInput.value = '';
+            alert('回复成功');
+          } else {
+            alert(data.message);
+          }
+        });
+      });
+    }
+
+    // 加载所有用户提问记录（管理员）
+    async function loadAllUserQuestions() {
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/logs`);
+        const logs = await res.json();
+        const container = document.getElementById('questionsList');
+        if (!container) return;
+        if (logs.length === 0) {
+          container.innerHTML = '<p>暂无提问记录</p>';
+          return;
+        }
+        let html = '<ul style="list-style:none;">';
+        logs.forEach(log => {
+          html += `<li style="margin-bottom:16px; border-bottom:1px solid #eee; padding-bottom:8px;">
+                      <strong>问题</strong>: ${escapeHtml(log.question)}<br>
+                      <strong>回答</strong>: ${escapeHtml(log.answer.substring(0, 150))}...<br>
+                      <small>时间: ${log.time}</small>
+                   </li>`;
+        });
+        html += '</ul>';
+        container.innerHTML = html;
+      } catch (e) { console.error(e); }
+    }
+
+    // 辅助函数：转义HTML防止XSS
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>]/g, function (m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+      });
+    }
+
+    // ================= 原有函数 =================
+    async function doLogin(username, password) {
+      try {
+        const res = await fetch(`${API_BASE}/api/login`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          currentUser = username;
+          currentToken = data.token;
+          currentUserId = data.user_id;
+          localStorage.setItem('userRole', data.role);
+          saveUser(currentUser, currentToken, currentUserId);
+          onLoginSuccess(username, currentUserId);
+        } else {
+          document.getElementById('loginError').innerText = data.message;
+        }
+      } catch (e) {
+        document.getElementById('loginError').innerText = '网络错误';
+      }
+    }
+
+    async function doRegister(username, password, email) {
+      try {
+        const res = await fetch(`${API_BASE}/api/register`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, email })
+        });
+        const data = await res.json();
+        if (data.success) { alert(data.message); showAuthPanel('login'); }
+        else document.getElementById('regError').innerText = data.message;
+      } catch (e) { document.getElementById('regError').innerText = '网络错误'; }
+    }
+
+    async function doReset(username, email, newPassword) {
+      try {
+        const res = await fetch(`${API_BASE}/api/reset_password`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, new_password: newPassword })
+        });
+        const data = await res.json();
+        if (data.success) { alert(data.message); showAuthPanel('login'); }
+        else document.getElementById('resetError').innerText = data.message;
+      } catch (e) { document.getElementById('resetError').innerText = '网络错误'; }
+    }
+
+    function logout() {
+      currentUser = null;
+      currentToken = null;
+      currentUserId = null;
+      localStorage.removeItem('userRole');
+      saveUser(null, null, null);
+      authContainer.classList.remove('hidden');
+      appContainer.classList.remove('active');
+      showAuthPanel('login');
+    }
+
+    async function sendQuestion(question) {
+      if (!currentUser) return;
+      addMessage('user', question);
+      const thinkingDiv = document.createElement('div');
+      thinkingDiv.className = 'message assistant-message';
+      thinkingDiv.innerHTML = '<div class="bubble assistant-bubble">🤔 思考中...</div>';
+      chatMessages.appendChild(thinkingDiv);
+      try {
+        const res = await fetch(`${API_BASE}/api/ask`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question, user_id: currentUserId })
+        });
+        const data = await res.json();
+        thinkingDiv.remove();
+        if (data.success) addMessage('assistant', data.answer);
+        else addMessage('assistant', '系统错误，请稍后再试。');
+      } catch (e) { thinkingDiv.remove(); addMessage('assistant', '网络错误，请检查后端服务。'); }
+    }
+
+    function addMessage(role, content) {
+      const div = document.createElement('div');
+      div.className = `message ${role === 'user' ? 'user-message' : 'assistant-message'}`;
+      div.innerHTML = `<div class="bubble ${role === 'user' ? 'user-bubble' : 'assistant-bubble'}">${content.replace(/\n/g, '<br>')}</div>`;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    async function changePassword(oldPwd, newPwd) {
+      const res = await fetch(`${API_BASE}/api/change_password`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: currentUser, old_password: oldPwd, new_password: newPwd })
+      });
+      const data = await res.json();
+      alert(data.message);
+      return data.success;
+    }
+
+    const newsItems = [
+      { title: "增设人工智能和智能建造新专业", date: "2026-03-15" }
+    ];
+
+    function renderNews() {
+      const container = document.getElementById('newsList');
+      if (!container) return;
+      container.innerHTML = newsItems.map(item => `<div class="news-item" data-title="${item.title}"><span>${item.title}</span><span>${item.date}</span></div>`).join('');
+      document.querySelectorAll('.news-item').forEach(el => {
+        el.onclick = () => {
+          const title = el.getAttribute('data-title');
+          if (title) window.location.href = `/news_detail.html?title=${encodeURIComponent(title)}`;
+        };
+      });
+    }
+
+    function bindCards() {
+      document.querySelectorAll('.func-card[data-question]').forEach(card => {
+        card.onclick = () => {
+          const q = card.getAttribute('data-question');
+          if (q) { document.getElementById('chatWindow').classList.remove('hidden'); sendQuestion(q); }
+        };
+      });
+      const scoreCard = document.getElementById('scoreCard');
+      if (scoreCard) {
+        scoreCard.onclick = async () => {
+          await loadUserScoreToModal();
+          document.getElementById('scoreModal').style.display = 'flex';
+        };
+      }
+      document.getElementById('admissionMapCard')?.addEventListener('click', () => {
+        window.location.href = '/admission_map.html';
+      });
+      // 管理员提问记录卡片
+      const adminQuestionsCard = document.getElementById('adminQuestionsCard');
+      if (adminQuestionsCard) {
+        adminQuestionsCard.onclick = async () => {
+          await loadAllUserQuestions();
+          document.getElementById('questionsModal').style.display = 'flex';
+        };
+      }
+    }
+
+    // 成绩弹窗事件
+    const scoreModal = document.getElementById('scoreModal');
+    const saveScoreBtn = document.getElementById('saveScoreBtn');
+    const cancelScoreBtn = document.getElementById('cancelScoreBtn');
+    if (saveScoreBtn) {
+      saveScoreBtn.onclick = async () => {
+        const score = document.getElementById('scoreInput').value.trim();
+        const region = document.getElementById('regionInput').value.trim();
+        if (!score || !region) {
+          alert('请完整填写成绩和地区');
+          return;
+        }
+        await saveUserScore(score, region);
+        scoreModal.style.display = 'none';
+        document.getElementById('scoreInput').value = '';
+        document.getElementById('regionInput').value = '';
+      };
+    }
+    if (cancelScoreBtn) cancelScoreBtn.onclick = () => scoreModal.style.display = 'none';
+    scoreModal.onclick = (e) => { if (e.target === scoreModal) scoreModal.style.display = 'none'; };
+
+    // 模态框关闭按钮
+    document.getElementById('closeQuestionsModal')?.addEventListener('click', () => {
+      document.getElementById('questionsModal').style.display = 'none';
+    });
+    document.getElementById('closeMessageModal')?.addEventListener('click', () => {
+      document.getElementById('messageModal').style.display = 'none';
+    });
+    document.getElementById('closeAdminMessagesModal')?.addEventListener('click', () => {
+      document.getElementById('adminMessagesModal').style.display = 'none';
+    });
+    // 留言板按钮
+    document.getElementById('messageBoardBtn')?.addEventListener('click', () => {
+      loadMyMessages();
+      document.getElementById('messageModal').style.display = 'flex';
+    });
+    document.getElementById('adminMessagesBtn')?.addEventListener('click', () => {
+      loadAdminMessages();
+      document.getElementById('adminMessagesModal').style.display = 'flex';
+    });
+    document.getElementById('submitMessageBtn')?.addEventListener('click', submitMessage);
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const saved = loadSavedUser();
+      if (saved) {
+        currentUser = saved.username;
+        currentToken = saved.token;
+        currentUserId = saved.userId;
+        onLoginSuccess(currentUser, currentUserId);
+      } else {
+        authContainer.classList.remove('hidden');
+        appContainer.classList.remove('active');
+        showAuthPanel('login');
+      }
+
+      document.getElementById('showRegisterBtn')?.addEventListener('click', () => showAuthPanel('register'));
+      document.getElementById('showForgotBtn')?.addEventListener('click', () => showAuthPanel('forgot'));
+      document.getElementById('backToLoginBtn')?.addEventListener('click', () => showAuthPanel('login'));
+      document.getElementById('backToLoginFromForgot')?.addEventListener('click', () => showAuthPanel('login'));
+      document.getElementById('doLoginBtn')?.addEventListener('click', () => {
+        const u = document.getElementById('loginUsername').value;
+        const p = document.getElementById('loginPassword').value;
+        if (u && p) doLogin(u, p);
+        else document.getElementById('loginError').innerText = '请输入用户名和密码';
+      });
+      document.getElementById('doRegisterBtn')?.addEventListener('click', () => {
+        const u = document.getElementById('regUsername').value;
+        const p = document.getElementById('regPassword').value;
+        const e = document.getElementById('regEmail').value;
+        if (u && p) doRegister(u, p, e);
+        else document.getElementById('regError').innerText = '用户名和密码不能为空';
+      });
+      document.getElementById('doResetBtn')?.addEventListener('click', () => {
+        const u = document.getElementById('resetUsername').value;
+        const e = document.getElementById('resetEmail').value;
+        const np = document.getElementById('resetNewPassword').value;
+        if (u && e && np) doReset(u, e, np);
+        else document.getElementById('resetError').innerText = '请填写完整信息';
+      });
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.onclick = () => {
+          const nav = item.getAttribute('data-nav');
+          if (nav === 'home') showMainPage('home');
+          else if (nav === 'profile') showMainPage('profile');
+          else if (nav === 'info') window.location.href = '/info_consult.html';
+          else if (nav === 'map') window.location.href = '/map.html';
+        };
+      });
+      const chatFab = document.getElementById('chatFab');
+      const chatWindow = document.getElementById('chatWindow');
+      const closeChat = document.getElementById('closeChat');
+      if (chatFab) chatFab.onclick = () => chatWindow.classList.toggle('hidden');
+      if (closeChat) closeChat.onclick = () => chatWindow.classList.add('hidden');
+      const chatSendBtn = document.getElementById('chatSendBtn');
+      const chatInput = document.getElementById('chatInput');
+      if (chatSendBtn) chatSendBtn.onclick = () => { const q = chatInput.value.trim(); if (q) { chatInput.value = ''; sendQuestion(q); } };
+      if (chatInput) chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') chatSendBtn.click(); });
+      document.getElementById('personalInfoBtn')?.addEventListener('click', () => {
+        document.getElementById('infoUsername').innerText = currentUser;
+        document.getElementById('infoModal').style.display = 'flex';
+      });
+      document.getElementById('changePasswordBtn')?.addEventListener('click', () => document.getElementById('changePwdModal').style.display = 'flex');
+      document.getElementById('profileLogoutBtn')?.addEventListener('click', logout);
+      document.getElementById('submitChangePwd')?.addEventListener('click', async () => {
+        const old = document.getElementById('oldPwd').value;
+        const newp = document.getElementById('newPwd').value;
+        const conf = document.getElementById('confirmPwd').value;
+        if (newp !== conf) { alert('新密码不一致'); return; }
+        if (await changePassword(old, newp)) {
+          document.getElementById('changePwdModal').style.display = 'none';
+          document.getElementById('oldPwd').value = '';
+          document.getElementById('newPwd').value = '';
+          document.getElementById('confirmPwd').value = '';
+        }
+      });
+      document.getElementById('cancelChangePwd')?.addEventListener('click', () => document.getElementById('changePwdModal').style.display = 'none');
+      document.getElementById('closeInfoModal')?.addEventListener('click', () => document.getElementById('infoModal').style.display = 'none');
+      document.querySelectorAll('.modal').forEach(m => {
+        m.onclick = (e) => { if (e.target === m) m.style.display = 'none'; };
+      });
+      renderNews();
+      bindCards();
+
+      // 录取分析按钮
+      const analyzeBtn = document.getElementById('analyzeBtn');
+      if (analyzeBtn) {
+        analyzeBtn.onclick = async () => {
+          const score = document.getElementById('scoreInput').value.trim();
+          const region = document.getElementById('regionInput').value.trim();
+          if (!score || !region) {
+            alert('请先填写高考成绩和所在地区');
+            return;
+          }
+          await showAdmissionAnalysis(score, region);
+        };
+      }
+      let analysisTimer;
+      const autoAnalyze = () => {
+        clearTimeout(analysisTimer);
+        analysisTimer = setTimeout(async () => {
+          const score = document.getElementById('scoreInput').value.trim();
+          const region = document.getElementById('regionInput').value.trim();
+          if (score && region) await showAdmissionAnalysis(score, region);
+          else document.getElementById('analysisArea').style.display = 'none';
+        }, 500);
+      };
+      const scoreInput = document.getElementById('scoreInput');
+      const regionInput = document.getElementById('regionInput');
+      if (scoreInput) scoreInput.addEventListener('input', autoAnalyze);
+      if (regionInput) regionInput.addEventListener('input', autoAnalyze);
+    });
+  </script>
+</body>
+
+</html>

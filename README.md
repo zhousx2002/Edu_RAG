@@ -4,11 +4,11 @@
 
 ## 本地运行（Windows PowerShell）
 
-从仓库根目录进入 `backend` 并安装依赖。
+安装 Python 3.13 后，从仓库根目录进入 `backend` 并安装依赖。
 
 ```powershell
 cd backend
-python -m venv .venv
+py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
